@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MobileForge — Nghề Phát Triển Ứng Dụng Di Động</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-pale: #F5E6C0;
+    --obsidian: #0A0A0F;
+    --deep: #111118;
+    --surface: #16161E;
+    --surface2: #1E1E2A;
+    --border: rgba(201,168,76,0.18);
+    --text: #E8E0D0;
+    --muted: #8A8070;
+    --white: #FAF8F3;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--obsidian);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.4s cubic-bezier(0.23,1,0.32,1), opacity 0.3s;
+    opacity: 0.5;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.6;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 60px;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(201,168,76,0.06);
+    background: rgba(10,10,15,0.7);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .nav-links {
+    display: flex; gap: 40px; list-style: none;
+  }
+  .nav-links a {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    padding: 10px 24px;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    background: transparent;
+    cursor: none;
+  }
+  .nav-cta:hover {
+    background: var(--gold);
+    color: var(--obsidian);
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 140px 60px 80px;
+    position: relative;
+    overflow: hidden;
+    gap: 60px;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 60% at 80% 50%, rgba(201,168,76,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(201,168,76,0.04) 0%, transparent 60%);
+  }
+
+  .hero-grid-line {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse at center, black 20%, transparent 80%);
+  }
+
+  .hero-content { position: relative; z-index: 2; }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 32px;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 30px; height: 1px;
+    background: var(--gold);
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(56px, 7vw, 96px);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    margin-bottom: 28px;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-desc {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--muted);
+    max-width: 420px;
+    margin-bottom: 48px;
+  }
+
+  .hero-actions {
+    display: flex; align-items: center; gap: 32px;
+  }
+  .btn-primary {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 16px 36px;
+    background: var(--gold);
+    color: var(--obsidian);
+    text-decoration: none;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--gold-light);
+    transform: translateX(-100%);
+    transition: transform 0.4s ease;
+  }
+  .btn-primary:hover::after { transform: translateX(0); }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  .btn-ghost {
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+    transition: color 0.3s;
+    cursor: none;
+  }
+  .btn-ghost:hover { color: var(--gold); }
+  .btn-ghost::after {
+    content: '→';
+    transition: transform 0.3s;
+  }
+  .btn-ghost:hover::after { transform: translateX(4px); }
+
+  .hero-stats {
+    display: flex; gap: 40px; margin-top: 60px;
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+  }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--gold);
+    display: block;
+  }
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Phone mockup area */
+  .hero-visual {
+    position: relative; z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 600px;
+  }
+
+  .phone-mockup {
+    width: 240px;
+    height: 490px;
+    background: var(--surface);
+    border-radius: 38px;
+    border: 1px solid rgba(201,168,76,0.25);
+    position: absolute;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgba(201,168,76,0.1),
+      0 40px 80px rgba(0,0,0,0.6),
+      inset 0 0 40px rgba(201,168,76,0.03);
+  }
+
+  .phone-1 {
+    transform: rotate(-8deg) translateX(-80px) translateY(20px);
+    z-index: 1;
+    opacity: 0.7;
+    animation: floatLeft 6s ease-in-out infinite;
+  }
+  .phone-2 {
+    transform: rotate(2deg) translateX(30px);
+    z-index: 3;
+    animation: floatMain 5s ease-in-out infinite;
+  }
+  .phone-3 {
+    transform: rotate(10deg) translateX(140px) translateY(30px);
+    z-index: 1;
+    opacity: 0.6;
+    animation: floatRight 7s ease-in-out infinite;
+  }
+
+  @keyframes floatMain {
+    0%,100% { transform: rotate(2deg) translateX(30px) translateY(0); }
+    50% { transform: rotate(2deg) translateX(30px) translateY(-16px); }
+  }
+  @keyframes floatLeft {
+    0%,100% { transform: rotate(-8deg) translateX(-80px) translateY(20px); }
+    50% { transform: rotate(-8deg) translateX(-80px) translateY(8px); }
+  }
+  @keyframes floatRight {
+    0%,100% { transform: rotate(10deg) translateX(140px) translateY(30px); }
+    50% { transform: rotate(10deg) translateX(140px) translateY(16px); }
+  }
+
+  .phone-notch {
+    width: 80px; height: 22px;
+    background: var(--obsidian);
+    border-radius: 0 0 16px 16px;
+    margin: 0 auto;
+    position: relative; z-index: 2;
+  }
+
+  /* App Screen 1 — Dashboard */
+  .app-screen-1 {
+    background: linear-gradient(160deg, #1A1A2E 0%, #16213E 60%, #0F3460 100%);
+    padding: 16px;
+    height: 100%;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .app-header-1 {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px; margin-top: 8px;
+  }
+  .app-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), #E8853A);
+  }
+  .app-greeting { font-size: 10px; color: rgba(255,255,255,0.5); }
+  .app-name { font-size: 13px; font-weight: 500; color: white; }
+  .app-bell {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .app-balance-card {
+    background: linear-gradient(135deg, #E8C97A, #C9A84C);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .app-balance-card::before {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+  }
+  .balance-label { font-size: 9px; color: rgba(10,10,15,0.6); letter-spacing: 0.1em; text-transform: uppercase; }
+  .balance-amount { font-size: 22px; font-weight: 600; color: var(--obsidian); margin: 4px 0 12px; }
+  .balance-row { display: flex; gap: 16px; }
+  .balance-stat { font-size: 9px; color: rgba(10,10,15,0.6); }
+  .balance-stat strong { display: block; font-size: 12px; color: var(--obsidian); }
+
+  .app-actions {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 8px; margin-bottom: 16px;
+  }
+  .app-action {
+    background: rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 10px 4px;
+    text-align: center;
+  }
+  .app-action-icon { font-size: 18px; display: block; margin-bottom: 4px; }
+  .app-action-label { font-size: 8px; color: rgba(255,255,255,0.5); }
+
+  .app-section-title { font-size: 11px; font-weight: 500; color: white; margin-bottom: 10px; }
+  .app-txn {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .txn-icon {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .txn-name { font-size: 10px; color: white; }
+  .txn-date { font-size: 8px; color: rgba(255,255,255,0.4); }
+  .txn-amt { font-size: 10px; margin-left: auto; }
+  .txn-amt.pos { color: #4ECCA3; }
+  .txn-amt.neg { color: #FF6B6B; }
+
+  /* App Screen 2 — Fitness */
+  .app-screen-2 {
+    background: linear-gradient(180deg, #0D0D0D 0%, #1A0A2E 100%);
+    padding: 16px;
+    height: 100%;
+  }
+  .fitness-ring {
+    width: 110px; height: 110px;
+    margin: 16px auto;
+    position: relative;
+  }
+  .fitness-ring svg { width: 100%; height: 100%; }
+  .ring-text {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    text-align: center;
+  }
+  .ring-num { font-size: 20px; font-weight: 600; color: white; }
+  .ring-sub { font-size: 8px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.1em; }
+  .fitness-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .fit-stat {
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px; padding: 10px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .fit-stat-icon { font-size: 16px; margin-bottom: 4px; }
+  .fit-stat-val { font-size: 14px; font-weight: 500; color: white; }
+  .fit-stat-lbl { font-size: 8px; color: rgba(255,255,255,0.4); }
+  .workout-item {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px; padding: 10px;
+    margin-bottom: 8px;
+  }
+  .wi-bar {
+    width: 3px; height: 30px;
+    border-radius: 2px;
+  }
+  .wi-name { font-size: 10px; color: white; }
+  .wi-detail { font-size: 8px; color: rgba(255,255,255,0.4); }
+  .wi-time { font-size: 9px; color: rgba(255,255,255,0.5); margin-left: auto; }
+
+  /* App Screen 3 — Social */
+  .app-screen-3 {
+    background: #F7F5F0;
+    padding: 0;
+    height: 100%;
+    color: #1A1A1A;
+  }
+  .social-header {
+    background: white;
+    padding: 14px 14px 10px;
+    border-bottom: 1px solid #EEE;
+  }
+  .social-logo { font-family: 'Cormorant Garamond', serif; font-size: 20px; color: #1A1A1A; }
+  .stories-row {
+    display: flex; gap: 8px;
+    padding: 12px 14px;
+    overflow-x: hidden;
+    background: white;
+    margin-bottom: 8px;
+  }
+  .story-item { text-align: center; flex-shrink: 0; }
+  .story-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    position: relative;
+    margin-bottom: 4px;
+  }
+  .story-avatar::before {
+    content: '';
+    position: absolute; inset: -2px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #E8C97A, #C9A84C);
+    z-index: -1;
+  }
+  .story-avatar-inner {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+  .story-name { font-size: 7px; color: #666; }
+  .post-card {
+    background: white;
+    margin-bottom: 8px;
+    padding: 12px 14px;
+  }
+  .post-user { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .post-avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .post-username { font-size: 10px; font-weight: 500; color: #1A1A1A; }
+  .post-time { font-size: 8px; color: #999; }
+  .post-image {
+    width: 100%;
+    height: 120px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    object-fit: cover;
+  }
+  .post-actions { display: flex; gap: 12px; }
+  .post-action { font-size: 14px; }
+  .post-caption { font-size: 9px; color: #333; margin-top: 6px; line-height: 1.4; }
+
+  /* Decorative elements */
+  .gold-line {
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    position: absolute;
+  }
+  .glow-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 2; }
+
+  /* WHAT IS MOBILE DEV */
+  .intro-section {
+    padding: 120px 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: center;
+  }
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 60px;
+  }
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(38px, 4vw, 58px);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+  h2 em { font-style: italic; color: var(--gold); }
+  .body-text {
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .intro-features {
+    display: flex; flex-direction: column; gap: 0;
+  }
+  .intro-feature {
+    display: flex; gap: 24px; align-items: flex-start;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--border);
+    animation: fadeUp 0.6s ease both;
+  }
+  .feature-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--border);
+    line-height: 1;
+    flex-shrink: 0;
+    width: 50px;
+    transition: color 0.3s;
+  }
+  .intro-feature:hover .feature-num { color: var(--gold); }
+  .feature-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .feature-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+  /* PLATFORMS */
+  .platforms-section {
+    padding: 80px 60px 120px;
+    background: var(--deep);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .platforms-header {
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto 80px;
+  }
+  .platforms-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .platform-card {
+    background: var(--surface);
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.4s;
+    cursor: none;
+  }
+  .platform-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.06), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .platform-card:hover { background: var(--surface2); }
+  .platform-card:hover::before { opacity: 1; }
+
+  .platform-icon {
+    font-size: 40px;
+    margin-bottom: 24px;
+    display: block;
+  }
+  .platform-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+  .platform-desc { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 24px; }
+  .platform-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .tag.gold { border-color: var(--gold); color: var(--gold); }
+
+  /* SKILL STACK */
+  .skills-section {
+    padding: 120px 60px;
+  }
+  .skills-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .skill-track {
+    margin-bottom: 24px;
+  }
+  .skill-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .skill-name { font-size: 13px; color: var(--text); letter-spacing: 0.05em; }
+  .skill-pct {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+  }
+  .skill-bar {
+    height: 2px;
+    background: var(--surface2);
+    position: relative;
+    overflow: hidden;
+  }
+  .skill-fill {
+    position: absolute; top: 0; left: 0; height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    animation: fillBar 1.5s cubic-bezier(0.4,0,0.2,1) both;
+    animation-delay: 0.3s;
+  }
+  @keyframes fillBar {
+    from { width: 0; }
+  }
+
+  .tools-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  .tool-card {
+    background: var(--surface);
+    padding: 24px;
+    border: 1px solid var(--border);
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: none;
+  }
+  .tool-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-4px);
+  }
+  .tool-icon { font-size: 28px; margin-bottom: 12px; display: block; }
+  .tool-name { font-size: 14px; font-weight: 500; color: var(--white); margin-bottom: 4px; }
+  .tool-desc { font-size: 11px; color: var(--muted); }
+
+  /* CAREER PATH */
+  .career-section {
+    padding: 120px 60px;
+    background: var(--deep);
+    border-top: 1px solid var(--border);
+  }
+  .career-header { text-align: center; max-width: 560px; margin: 0 auto 80px; }
+  .timeline {
+    position: relative;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--gold), var(--gold), transparent);
+    transform: translateX(-50%);
+  }
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr;
+    gap: 0;
+    margin-bottom: 60px;
+    position: relative;
+  }
+  .timeline-item:nth-child(odd) .tl-content { grid-column: 1; text-align: right; padding-right: 40px; }
+  .timeline-item:nth-child(odd) .tl-empty { grid-column: 3; }
+  .timeline-item:nth-child(even) .tl-content { grid-column: 3; text-align: left; padding-left: 40px; }
+  .timeline-item:nth-child(even) .tl-empty { grid-column: 1; }
+
+  .tl-dot {
+    grid-column: 2;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding-top: 4px;
+  }
+  .tl-dot-inner {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    background: var(--obsidian);
+    position: relative;
+  }
+  .tl-dot-inner::after {
+    content: '';
+    position: absolute; inset: 3px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  .tl-role {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .tl-years {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .tl-salary {
+    font-size: 13px;
+    color: var(--gold-pale);
+    margin-bottom: 8px;
+  }
+  .tl-desc { font-size: 12px; color: var(--muted); line-height: 1.7; }
+
+  /* INDUSTRIES */
+  .industry-section {
+    padding: 120px 60px;
+  }
+  .industry-marquee {
+    overflow: hidden;
+    margin-top: 60px;
+    padding: 32px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex; gap: 0;
+  }
+  .marquee-track {
+    display: flex; gap: 60px;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .marquee-item {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 30px;
+  }
+  .marquee-item::after {
+    content: '✦';
+    font-style: normal;
+    color: var(--gold);
+    font-size: 12px;
+  }
+
+  .industry-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin-top: 80px;
+  }
+  .ind-card {
+    background: var(--surface);
+    padding: 40px 32px;
+    cursor: none;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .ind-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .ind-card:hover { background: var(--surface2); }
+  .ind-card:hover::after { transform: scaleX(1); }
+  .ind-icon { font-size: 36px; margin-bottom: 20px; display: block; }
+  .ind-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    color: var(--white);
+    margin-bottom: 10px;
+  }
+  .ind-desc { font-size: 12px; color: var(--muted); line-height: 1.7; }
+
+  /* CTA */
+  .cta-section {
+    padding: 160px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    background: var(--deep);
+    border-top: 1px solid var(--border);
+  }
+  .cta-glow {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-section h2 { position: relative; z-index: 1; max-width: 700px; margin: 0 auto 24px; }
+  .cta-section p { position: relative; z-index: 1; color: var(--muted); font-size: 15px; margin-bottom: 48px; max-width: 500px; margin-left: auto; margin-right: auto; }
+  .cta-buttons { position: relative; z-index: 1; display: flex; justify-content: center; gap: 20px; }
+
+  /* FOOTER */
+  footer {
+    padding: 60px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+  }
+  .footer-copy { font-size: 12px; color: var(--muted); }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.8s ease both; }
+
+  /* Divider */
+  .divider {
+    display: flex; align-items: center; gap: 24px;
+    margin: 60px 0;
+    opacity: 0.3;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gold);
+  }
+  .divider span {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 0.3em;
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">MobileForge</div>
+  <ul class="nav-links">
+    <li><a href="#intro">Nghề nghiệp</a></li>
+    <li><a href="#platforms">Nền tảng</a></li>
+    <li><a href="#skills">Kỹ năng</a></li>
+    <li><a href="#career">Lộ trình</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">Bắt đầu ngay</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-line"></div>
+
+  <div class="hero-content fade-up">
+    <div class="hero-tag">Mobile Development — Nghề của tương lai</div>
+    <h1>
+      Kiến tạo<br>
+      những ứng dụng<br>
+      <em>triệu người dùng</em>
+    </h1>
+    <p class="hero-desc">
+      Lập trình viên mobile là những nghệ nhân kỹ thuật số — xây dựng trải nghiệm sống động, mượt mà và có ảnh hưởng sâu rộng đến cuộc sống hàng ngày của hàng triệu người dùng.
+    </p>
+    <div class="hero-actions">
+      <a href="#intro" class="btn-primary"><span>Khám phá ngành</span></a>
+      <a href="#career" class="btn-ghost">Xem lộ trình sự nghiệp</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <span class="stat-num">6.8B</span>
+        <span class="stat-label">Người dùng smartphone</span>
+      </div>
+      <div>
+        <span class="stat-num">$935B</span>
+        <span class="stat-label">Giá trị thị trường 2030</span>
+      </div>
+      <div>
+        <span class="stat-num">∞</span>
+        <span class="stat-label">Cơ hội sáng tạo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phone mockups -->
+  <div class="hero-visual">
+
+    <!-- Phone 1: Finance App -->
+    <div class="phone-mockup phone-1">
+      <div class="phone-notch"></div>
+      <div class="app-screen-1">
+        <div class="app-header-1">
+          <div>
+            <div class="app-greeting">Xin chào,</div>
+            <div class="app-name">Minh Anh 👋</div>
+          </div>
+          <div class="app-avatar"></div>
+        </div>
+        <div class="app-balance-card">
+          <div class="balance-label">Tổng tài sản</div>
+          <div class="balance-amount">₫ 84,200,000</div>
+          <div class="balance-row">
+            <div class="balance-stat"><strong>+12.4%</strong>Tháng này</div>
+            <div class="balance-stat"><strong>₫2.1M</strong>Tiết kiệm</div>
+          </div>
+        </div>
+        <div class="app-actions">
+          <div class="app-action"><span class="app-action-icon">↑</span><span class="app-action-label">Gửi</span></div>
+          <div class="app-action"><span class="app-action-icon">↓</span><span class="app-action-label">Nhận</span></div>
+          <div class="app-action"><span class="app-action-icon">💳</span><span class="app-action-label">Thẻ</span></div>
+          <div class="app-action"><span class="app-action-icon">⋯</span><span class="app-action-label">Thêm</span></div>
+        </div>
+        <div class="app-section-title">Giao dịch gần đây</div>
+        <div class="app-txn"><div class="txn-icon">🛒</div><div><div class="txn-name">Vinmart</div><div class="txn-date">Hôm nay, 14:32</div></div><div class="txn-amt neg">-₫320k</div></div>
+        <div class="app-txn"><div class="txn-icon">💼</div><div><div class="txn-name">Lương tháng 4</div><div class="txn-date">01/04/2026</div></div><div class="txn-amt pos">+₫28M</div></div>
+        <div class="app-txn"><div class="txn-icon">☕</div><div><div class="txn-name">Highlands Coffee</div><div class="txn-date">Hôm qua</div></div><div class="txn-amt neg">-₫65k</div></div>
+      </div>
+    </div>
+
+    <!-- Phone 2: Fitness App (main) -->
+    <div class="phone-mockup phone-2">
+      <div class="phone-notch"></div>
+      <div class="app-screen-2">
+        <div style="font-size:10px;color:rgba(255,255,255,0.4);text-align:center;margin-top:8px;">Thứ Sáu, 24 Tháng 4</div>
+        <div class="fitness-ring">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#C9A84C" stroke-width="10"
+              stroke-dasharray="251" stroke-dashoffset="63" stroke-linecap="round"
+              transform="rotate(-90 60 60)"/>
+            <circle cx="60" cy="60" r="36" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="8"/>
+            <circle cx="60" cy="60" r="36" fill="none" stroke="#4ECCA3" stroke-width="8"
+              stroke-dasharray="226" stroke-dashoffset="68" stroke-linecap="round"
+              transform="rotate(-90 60 60)"/>
+          </svg>
+          <div class="ring-text">
+            <div class="ring-num">7,842</div>
+            <div class="ring-sub">bước / ngày</div>
+          </div>
+        </div>
+        <div class="fitness-stats">
+          <div class="fit-stat"><div class="fit-stat-icon">🔥</div><div class="fit-stat-val">342 kcal</div><div class="fit-stat-lbl">Đã đốt</div></div>
+          <div class="fit-stat"><div class="fit-stat-icon">💧</div><div class="fit-stat-val">2.1 lít</div><div class="fit-stat-lbl">Nước uống</div></div>
+          <div class="fit-stat"><div class="fit-stat-icon">😴</div><div class="fit-stat-val">7h 20p</div><div class="fit-stat-lbl">Giấc ngủ</div></div>
+          <div class="fit-stat"><div class="fit-stat-icon">❤️</div><div class="fit-stat-val">72 bpm</div><div class="fit-stat-lbl">Nhịp tim</div></div>
+        </div>
+        <div style="font-size:11px;font-weight:500;color:white;margin-bottom:8px;">Bài tập hôm nay</div>
+        <div class="workout-item"><div class="wi-bar" style="background:#C9A84C;"></div><div><div class="wi-name">Chạy bộ buổi sáng</div><div class="wi-detail">5.2km</div></div><div class="wi-time">32 phút</div></div>
+        <div class="workout-item"><div class="wi-bar" style="background:#4ECCA3;"></div><div><div class="wi-name">Yoga cơ bản</div><div class="wi-detail">Toàn thân</div></div><div class="wi-time">20 phút</div></div>
+      </div>
+    </div>
+
+    <!-- Phone 3: Social App -->
+    <div class="phone-mockup phone-3">
+      <div class="phone-notch"></div>
+      <div class="app-screen-3">
+        <div class="social-header">
+          <div class="social-logo">Lumina</div>
+        </div>
+        <div class="stories-row">
+          <div class="story-item">
+            <div class="story-avatar" style="background: linear-gradient(135deg,#E8C97A,#C9A84C);">
+              <div class="story-avatar-inner" style="background:linear-gradient(135deg,#667EEA,#764BA2);"></div>
+            </div>
+            <div class="story-name">Bạn</div>
+          </div>
+          <div class="story-item">
+            <div class="story-avatar">
+              <div class="story-avatar-inner" style="background:linear-gradient(135deg,#F093FB,#F5576C);"></div>
+            </div>
+            <div class="story-name">Linh</div>
+          </div>
+          <div class="story-item">
+            <div class="story-avatar">
+              <div class="story-avatar-inner" style="background:linear-gradient(135deg,#4FACFE,#00F2FE);"></div>
+            </div>
+            <div class="story-name">Khôi</div>
+          </div>
+          <div class="story-item">
+            <div class="story-avatar">
+              <div class="story-avatar-inner" style="background:linear-gradient(135deg,#43E97B,#38F9D7);"></div>
+            </div>
+            <div class="story-name">Hà</div>
+          </div>
+        </div>
+        <div class="post-card">
+          <div class="post-user">
+            <div class="post-avatar" style="background:linear-gradient(135deg,#C9A84C,#E8853A); border-radius:50%;"></div>
+            <div>
+              <div class="post-username">minh.design</div>
+              <div class="post-time">2 giờ trước</div>
+            </div>
+          </div>
+          <div style="width:100%;height:110px;border-radius:10px;margin-bottom:10px;background:linear-gradient(135deg,#1A1A2E,#16213E,#0F3460);display:flex;align-items:center;justify-content:center;font-size:32px;">📱✨</div>
+          <div class="post-actions">
+            <span class="post-action">❤️</span>
+            <span class="post-action">💬</span>
+            <span class="post-action">📤</span>
+          </div>
+          <div class="post-caption" style="font-size:9px;color:#333;margin-top:6px;"><strong style="color:#1A1A1A;">minh.design</strong> Vừa ra mắt app mới! Cảm ơn team đã nỗ lực 🚀</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- INTRO -->
+<section id="intro" class="intro-section">
+  <div>
+    <div class="section-label">01 — Về nghề nghiệp</div>
+    <h2>Mobile Dev là <em>ai</em>?</h2>
+    <p class="body-text">
+      Lập trình viên ứng dụng di động (Mobile Developer) là những kỹ sư phần mềm chuyên xây dựng, thiết kế và tối ưu hóa các ứng dụng chạy trên thiết bị di động như smartphone và tablet.
+    </p>
+    <p class="body-text">
+      Họ là người biến những ý tưởng thành sản phẩm thực tế — từ giao diện đẹp mắt, trải nghiệm người dùng mượt mà đến hệ thống backend vận hành trơn tru phía sau màn hình.
+    </p>
+  </div>
+  <div class="intro-features">
+    <div class="intro-feature">
+      <div class="feature-num">01</div>
+      <div>
+        <div class="feature-title">Xây dựng sản phẩm có tác động thực tế</div>
+        <div class="feature-desc">Mỗi ứng dụng bạn tạo ra có thể được hàng triệu người sử dụng mỗi ngày — từ đặt đồ ăn, thanh toán, đến theo dõi sức khỏe.</div>
+      </div>
+    </div>
+    <div class="intro-feature">
+      <div class="feature-num">02</div>
+      <div>
+        <div class="feature-title">Thu nhập hấp dẫn và ổn định</div>
+        <div class="feature-desc">Mobile Developer là một trong những vị trí được săn đón nhiều nhất, với mức lương cạnh tranh từ junior đến senior ở mọi thị trường.</div>
+      </div>
+    </div>
+    <div class="intro-feature">
+      <div class="feature-num">03</div>
+      <div>
+        <div class="feature-title">Tự do sáng tạo không giới hạn</div>
+        <div class="feature-desc">Kết hợp tư duy kỹ thuật với khả năng thiết kế — mobile dev có không gian sáng tạo rộng lớn để tạo nên những trải nghiệm đáng nhớ.</div>
+      </div>
+    </div>
+    <div class="intro-feature">
+      <div class="feature-num">04</div>
+      <div>
+        <div class="feature-title">Làm việc remote & toàn cầu</div>
+        <div class="feature-desc">Kỹ năng mobile dev được công nhận toàn cầu, cho phép bạn làm việc từ xa với các công ty quốc tế hoặc tự khởi nghiệp.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLATFORMS -->
+<section id="platforms" class="platforms-section">
+  <div class="platforms-header">
+    <div class="section-label" style="justify-content:center;">02 — Nền tảng</div>
+    <h2>Ba hướng phát triển <em>chính</em></h2>
+    <p style="color:var(--muted);font-size:15px;line-height:1.8;margin-top:16px;">Tùy vào định hướng, bạn có thể chọn chuyên sâu một nền tảng hoặc phát triển kỹ năng đa nền tảng.</p>
+  </div>
+  <div class="platforms-grid">
+    <div class="platform-card">
+      <span class="platform-icon">🍎</span>
+      <div class="platform-name">iOS Development</div>
+      <p class="platform-desc">Phát triển ứng dụng cho hệ sinh thái Apple — iPhone, iPad, Apple Watch. Nổi tiếng với thiết kế tinh tế và người dùng sẵn sàng chi tiền.</p>
+      <div class="platform-tags">
+        <span class="tag gold">Swift</span>
+        <span class="tag">SwiftUI</span>
+        <span class="tag">Xcode</span>
+        <span class="tag">UIKit</span>
+      </div>
+    </div>
+    <div class="platform-card">
+      <span class="platform-icon">🤖</span>
+      <div class="platform-name">Android Development</div>
+      <p class="platform-desc">Xây dựng ứng dụng cho hệ điều hành Android với thị phần lớn nhất thế giới. Đa dạng thiết bị, cộng đồng developer khổng lồ.</p>
+      <div class="platform-tags">
+        <span class="tag gold">Kotlin</span>
+        <span class="tag">Jetpack Compose</span>
+        <span class="tag">Android Studio</span>
+      </div>
+    </div>
+    <div class="platform-card">
+      <span class="platform-icon">⚡</span>
+      <div class="platform-name">Cross-Platform</div>
+      <p class="platform-desc">Viết code một lần, chạy trên cả iOS lẫn Android. Tiết kiệm thời gian, tối ưu chi phí — lý tưởng cho startup và dự án cần ra mắt nhanh.</p>
+      <div class="platform-tags">
+        <span class="tag gold">React Native</span>
+        <span class="tag">Flutter</span>
+        <span class="tag">Expo</span>
+        <span class="tag">Dart</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" class="skills-section">
+  <div class="skills-layout">
+    <div>
+      <div class="section-label">03 — Bộ kỹ năng</div>
+      <h2>Những gì bạn<br>cần <em>thành thạo</em></h2>
+      <p class="body-text" style="margin-bottom:48px;">Mobile developer cần một bộ kỹ năng kết hợp giữa lập trình, thiết kế tư duy UX, và khả năng tối ưu hiệu năng.</p>
+      <div>
+        <div class="skill-track">
+          <div class="skill-header"><span class="skill-name">UI/UX & Giao diện</span><span class="skill-pct">95%</span></div>
+          <div class="skill-bar"><div class="skill-fill" style="width:95%"></div></div>
+        </div>
+        <div class="skill-track">
+          <div class="skill-header"><span class="skill-name">Ngôn ngữ lập trình</span><span class="skill-pct">90%</span></div>
+          <div class="skill-bar"><div class="skill-fill" style="width:90%"></div></div>
+        </div>
+        <div class="skill-track">
+          <div class="skill-header"><span class="skill-name">API & Backend Integration</span><span class="skill-pct">82%</span></div>
+          <div class="skill-bar"><div class="skill-fill" style="width:82%"></div></div>
+        </div>
+        <div class="skill-track">
+          <div class="skill-header"><span class="skill-name">Bảo mật & Authentication</span><span class="skill-pct">75%</span></div>
+          <div class="skill-bar"><div class="skill-fill" style="width:75%"></div></div>
+        </div>
+        <div class="skill-track">
+          <div class="skill-header"><span class="skill-name">DevOps & CI/CD</span><span class="skill-pct">70%</span></div>
+          <div class="skill-bar"><div class="skill-fill" style="width:70%"></div></div>
+        </div>
+        <div class="skill-track">
+          <div class="skill-header"><span class="skill-name">Performance Optimization</span><span class="skill-pct">85%</span></div>
+          <div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div style="margin-bottom:24px;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);">Công cụ & Frameworks</div>
+      <div class="tools-grid">
+        <div class="tool-card">
+          <span class="tool-icon">⚛️</span>
+          <div class="tool-name">React Native</div>
+          <div class="tool-desc">Cross-platform JavaScript</div>
+        </div>
+        <div class="tool-card">
+          <span class="tool-icon">🐦</span>
+          <div class="tool-name">Flutter</div>
+          <div class="tool-desc">Google's Dart framework</div>
+        </div>
+        <div class="tool-card">
+          <span class="tool-icon">🔶</span>
+          <div class="tool-name">Swift</div>
+          <div class="tool-desc">Native iOS development</div>
+        </div>
+        <div class="tool-card">
+          <span class="tool-icon">🎯</span>
+          <div class="tool-name">Kotlin</div>
+          <div class="tool-desc">Modern Android dev</div>
+        </div>
+        <div class="tool-card">
+          <span class="tool-icon">🔥</span>
+          <div class="tool-name">Firebase</div>
+          <div class="tool-desc">Backend & realtime DB</div>
+        </div>
+        <div class="tool-card">
+          <span class="tool-icon">🎨</span>
+          <div class="tool-name">Figma</div>
+          <div class="tool-desc">UI/UX Design tool</div>
+        </div>
+        <div class="tool-card">
+          <span class="tool-icon">🐙</span>
+          <div class="tool-name">GitHub</div>
+          <div class="tool-desc">Version control & CI/CD</div>
+        </div>
+        <div class="tool-card">
+          <span class="tool-icon">☁️</span>
+          <div class="tool-name">AWS / GCP</div>
+          <div class="tool-desc">Cloud infrastructure</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CAREER PATH -->
+<section id="career" class="career-section">
+  <div class="career-header">
+    <div class="section-label" style="justify-content:center;">04 — Lộ trình</div>
+    <h2>Hành trình sự nghiệp <em>Mobile Developer</em></h2>
+    <p style="color:var(--muted);font-size:15px;margin-top:16px;line-height:1.8;">Từ những dòng code đầu tiên đến vị trí lãnh đạo kỹ thuật — một lộ trình rõ ràng, đầy triển vọng.</p>
+  </div>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="tl-content" style="grid-column:1;text-align:right;padding-right:40px;">
+        <div class="tl-years">0 — 1 NĂM</div>
+        <div class="tl-role">Junior Developer</div>
+        <div class="tl-salary">₫ 10 – 18 triệu/tháng</div>
+        <div class="tl-desc">Học nền tảng, làm quen với quy trình phát triển, đóng góp vào các tính năng nhỏ dưới sự hướng dẫn.</div>
+      </div>
+      <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+      <div class="tl-empty" style="grid-column:3;"></div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-empty" style="grid-column:1;"></div>
+      <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+      <div class="tl-content" style="grid-column:3;text-align:left;padding-left:40px;">
+        <div class="tl-years">1 — 3 NĂM</div>
+        <div class="tl-role">Mid-level Developer</div>
+        <div class="tl-salary">₫ 20 – 40 triệu/tháng</div>
+        <div class="tl-desc">Tự chủ với các module lớn, bắt đầu review code, tham gia thiết kế kiến trúc hệ thống.</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-content" style="grid-column:1;text-align:right;padding-right:40px;">
+        <div class="tl-years">3 — 6 NĂM</div>
+        <div class="tl-role">Senior Developer</div>
+        <div class="tl-salary">₫ 45 – 80 triệu/tháng</div>
+        <div class="tl-desc">Dẫn dắt kỹ thuật, thiết kế kiến trúc ứng dụng, mentoring junior và định hướng tech stack.</div>
+      </div>
+      <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+      <div class="tl-empty" style="grid-column:3;"></div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-empty" style="grid-column:1;"></div>
+      <div class="tl-dot"><div class="tl-dot-inner"></div></div>
+      <div class="tl-content" style="grid-column:3;text-align:left;padding-left:40px;">
+        <div class="tl-years">6+ NĂM</div>
+        <div class="tl-role">Tech Lead / Principal</div>
+        <div class="tl-salary">₫ 80 – 200+ triệu/tháng</div>
+        <div class="tl-desc">Lãnh đạo toàn bộ mảng kỹ thuật, ra quyết định chiến lược sản phẩm, có thể khởi nghiệp hoặc tư vấn quốc tế.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INDUSTRIES -->
+<section class="industry-section">
+  <div style="text-align:center;max-width:600px;margin:0 auto;">
+    <div class="section-label" style="justify-content:center;">05 — Lĩnh vực ứng dụng</div>
+    <h2>Ứng dụng di động <em>ở khắp nơi</em></h2>
+  </div>
+  <div class="industry-marquee">
+    <div class="marquee-track">
+      <span class="marquee-item">Tài chính & Ngân hàng</span>
+      <span class="marquee-item">Y tế & Sức khỏe</span>
+      <span class="marquee-item">Thương mại điện tử</span>
+      <span class="marquee-item">Giáo dục & EdTech</span>
+      <span class="marquee-item">Vận chuyển & Logistics</span>
+      <span class="marquee-item">Giải trí & Media</span>
+      <span class="marquee-item">Nông nghiệp Số</span>
+      <span class="marquee-item">Smart City</span>
+      <!-- Duplicate for infinite loop -->
+      <span class="marquee-item">Tài chính & Ngân hàng</span>
+      <span class="marquee-item">Y tế & Sức khỏe</span>
+      <span class="marquee-item">Thương mại điện tử</span>
+      <span class="marquee-item">Giáo dục & EdTech</span>
+      <span class="marquee-item">Vận chuyển & Logistics</span>
+      <span class="marquee-item">Giải trí & Media</span>
+      <span class="marquee-item">Nông nghiệp Số</span>
+      <span class="marquee-item">Smart City</span>
+    </div>
+  </div>
+  <div class="industry-cards">
+    <div class="ind-card">
+      <span class="ind-icon">💰</span>
+      <div class="ind-name">Fintech</div>
+      <div class="ind-desc">Ví điện tử, ngân hàng số, đầu tư thông minh — lĩnh vực tăng trưởng nhanh nhất.</div>
+    </div>
+    <div class="ind-card">
+      <span class="ind-icon">🏥</span>
+      <div class="ind-name">HealthTech</div>
+      <div class="ind-desc">Theo dõi sức khỏe, đặt lịch khám, telemedicine — nhu cầu bùng nổ sau đại dịch.</div>
+    </div>
+    <div class="ind-card">
+      <span class="ind-icon">🛍️</span>
+      <div class="ind-name">E-Commerce</div>
+      <div class="ind-desc">Shopee, TikTok Shop, Lazada — mobile commerce chiếm hơn 70% giao dịch.</div>
+    </div>
+    <div class="ind-card">
+      <span class="ind-icon">🎓</span>
+      <div class="ind-name">EdTech</div>
+      <div class="ind-desc">Học ngoại ngữ, kỹ năng số, luyện thi — thị trường EdTech Việt Nam tăng mạnh.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta" class="cta-section">
+  <div class="cta-glow"></div>
+  <div class="section-label" style="justify-content:center;">Bắt đầu hành trình</div>
+  <h2>Sẵn sàng trở thành<br><em>Mobile Developer</em>?</h2>
+  <p>Hành trình ngàn dặm bắt đầu từ một dòng code. Thế giới đang cần những người xây dựng ứng dụng cho tương lai.</p>
+  <div class="cta-buttons">
+    <a href="#" class="btn-primary"><span>Tìm hiểu khóa học</span></a>
+    <a href="#" class="nav-cta" style="cursor:none;padding:16px 36px;">Xem lộ trình miễn phí</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">MobileForge</div>
+  <div class="footer-copy">© 2026 — Nghề phát triển ứng dụng di động</div>
+  <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.2em;">BUILD · SHIP · SCALE</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.transform = `translate(${mouseX - 4}px, ${mouseY - 4}px)`;
+  });
+
+  function animateRing() {
+    ringX += (mouseX - ringX - 18) * 0.12;
+    ringY += (mouseY - ringY - 18) * 0.12;
+    ring.style.transform = `translate(${ringX}px, ${ringY}px)`;
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, .platform-card, .tool-card, .ind-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform += ' scale(2)';
+      ring.style.opacity = '1';
+      ring.style.transform += ' scale(1.5)';
+    });
+    el.addEventListener('mouseleave', () => {
+      ring.style.opacity = '0.5';
+    });
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.platform-card, .tool-card, .ind-card, .timeline-item').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>
